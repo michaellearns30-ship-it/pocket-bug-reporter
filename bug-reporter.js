@@ -766,9 +766,9 @@
     ui.typeButtons.forEach((button) => { button.disabled = disabled; });
   }
 
-  function setSendingLabel(sending) {
+  function setSendingLabel(mode) {
     if (!ui) return;
-    ui.sendLabel.textContent = sending ? 'Sending…' : 'Send';
+    ui.sendLabel.textContent = mode === 'sending' ? 'Sending…' : mode === 'sent' ? 'Sent' : 'Send';
   }
 
   function renderShotPreview() {
@@ -895,13 +895,14 @@
     state.sending = true;
     clearCloseTimer();
     setStatus('busy', 'Sending');
-    setSendingLabel(true);
+    setSendingLabel('sending');
     setControlsDisabled(true);
     ui.sheet.setAttribute('aria-busy', 'true');
 
     try {
       const result = await saveReport(report);
       setStatus('ok', 'Sent');
+      setSendingLabel('sent');
       ui.sheet.removeAttribute('aria-busy');
       window.dispatchEvent(new CustomEvent('bugreporter:sent', {
         detail: { report: report, count: result && result.count ? result.count : 0 },
